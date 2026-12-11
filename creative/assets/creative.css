@@ -21,7 +21,7 @@
 .entry-title { transition: color var(--d-fast) var(--ease); }
 .peek {
   position: fixed; z-index: 9; left: 0; top: 0;
-  width: clamp(280px, 27vw, 400px); aspect-ratio: 16 / 10;
+  width: clamp(300px, 30vw, max(432px, 23rem)); aspect-ratio: 16 / 10;
   pointer-events: none; visibility: hidden; will-change: transform;
 }
 .peek-in { position: absolute; inset: 0; border-radius: var(--radius); overflow: hidden; background: var(--fg); box-shadow: 0 0 0 var(--hairline) var(--glass-line); transform-origin: 0 0; }
