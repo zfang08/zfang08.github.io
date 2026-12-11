@@ -129,3 +129,13 @@
 @media (max-width: 720px) { .work-filter { padding-block: 12px; } .work-filters { padding-block: 0; } }
 
 html{font-size:clamp(16px,min(1vw,1.9556vh - 1.25px),40px)}
+
+/* About colour field (same shader as the main site) */
+.field{background:var(--bg);isolation:isolate;display:flex;position:relative;overflow:hidden}
+.field-canvas{width:100%;height:100%;display:block;position:absolute;inset:0;-webkit-mask-image:linear-gradient(#0000,#000 64px);mask-image:linear-gradient(#0000,#000 64px)}
+.field-fade-out .field-canvas{-webkit-mask-image:linear-gradient(#0000,#000 64px calc(100% - 160px),#0000);mask-image:linear-gradient(#0000,#000 64px calc(100% - 160px),#0000)}
+.field-content{z-index:1;flex-direction:column;flex:auto;width:100%;display:flex;position:relative}
+.about-field{min-height:calc(100vh - 64px);min-height:calc(100dvh - 64px)}
+.about-field .about-bio{color:#16202e}
+.about-field .about-bio .muted{color:#4b5767}
+@media (min-width:721px){.about-field .about-grid{grid-template-columns:minmax(0,40rem) minmax(0,1fr)}}
