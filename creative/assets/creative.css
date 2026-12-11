@@ -9,156 +9,113 @@
 /* ===== Part 2: /creative additions ===== */
 @view-transition { navigation: auto; }
 
-/* The main site sizes the home deck with a script (a zoomable stage). Here the same
-   1200 x 720 frame is sized in CSS: --u is one design pixel of that frame. */
-.deck.is-flow { --tile-h: 200px; }
-@media (min-width: 901px) {
-  .deck.is-flow {
-    --fw: max(min(880px, 100vw - 96px), min(var(--frame-w), 100vw - 96px, (100vh - 264px) * 1200 / 720));
-    --u: calc(var(--fw) / 1200);
-    --f-pad: calc(64 * var(--u));
-    --f-hero: calc(75 * var(--u));
-    --f-lh-hero: calc(80 * var(--u));
-    --f-title: calc(32 * var(--u));
-    --f-lh-title: calc(40 * var(--u));
-    --f-meta: calc(20 * var(--u));
-    --f-lh-meta: calc(32 * var(--u));
-    --f-word: calc(448 * var(--u));
-    --tile-h: calc(320 * var(--u));
-  }
-  .home .nav-row { max-width: calc(var(--fw-nav) + 2 * var(--gutter)); }
-  .is-flow .deck-track {
-    max-width: calc(var(--fw) + 2 * var(--gutter));
-    padding-top: 100px;
-  }
-  .is-flow .deck-slot + .deck-slot { margin-top: calc(80 * var(--u) - 32px); }
-  .is-flow .frame-intro, .is-flow .frame-contact { height: calc(720 * var(--u)); }
-  .is-flow .intro { gap: 0; }
-  .is-flow .intro-line { margin: 0 0 -.12em; padding: 0 0 .12em; display: block; overflow: clip; }
-  .is-flow .intro-line > span { display: inline-block; }
-  .is-flow .intro-line.is-offset { padding-left: calc(var(--f-pad) * 2); }
-  .is-flow .intro-links.links { gap: 0 calc(var(--f-pad) / 2); font-size: var(--f-title); line-height: var(--f-lh-title); }
-  .is-flow .index { padding: calc(var(--f-pad) - var(--unit)) var(--f-pad) 0; }
-  .is-flow .entry { gap: calc(32 * var(--u)); grid-template-columns: calc(var(--f-title) * 14) minmax(0, 1fr) auto; padding-block: calc(8 * var(--u)); }
-  .is-flow .deck-frame:has(.deck-word) { padding-bottom: calc(var(--f-word) * .82); }
-  .is-flow .deck-word { --word-x: calc(44 * var(--u)); --word-base: calc(61 * var(--u)); }
-  .is-flow .contact { aspect-ratio: auto; font-size: var(--f-title); line-height: var(--f-lh-title); }
-  .is-flow .contact-email { font-size: var(--f-hero); line-height: var(--f-lh-hero); }
-  .is-flow .contact-address { font-size: var(--f-meta); line-height: var(--f-lh-meta); }
-}
-html.home { --fw-nav: max(min(880px, 100vw - 96px), min(var(--frame-w), 100vw - 96px, (100vh - 264px) * 1200 / 720)); }
-.contact-email { text-decoration: none; }
-
-/* The one addition to the deck: image tiles, full-bleed in the frame, one per project. */
-.tiles {
-  display: flex;
-  gap: var(--hairline);
-  margin-top: calc(var(--f-pad) * .625);
-}
-.tile {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
-  height: var(--tile-h);
-  overflow: hidden;
+/* ---- Home deck. The stage rules above are the main site's. Two things differ:
+   frames may be taller than 720 (the image tiles need the room), so each slot carries
+   its own offset (--y) and height (--h) in design pixels; and the tiles themselves. */
+.is-stage .deck-slot { top: calc(var(--frame-h) / -2 + var(--y) * 1px); height: calc(var(--h) * 1px); }
+/* Every frame keeps the main site's 1200 x 720 card. The one addition is a viewer: a 16:10
+   image set on the frame's bottom-right padding corner, in front of the giant word. It shows
+   the project whose row is hovered or focused. */
+.viewer { margin: 0; padding: 0; list-style: none; }
+.shot { background: var(--fg); overflow: hidden; border-radius: calc(var(--radius) / var(--k, 1)); }
+.shot-link { display: block; width: 100%; height: 100%; }
+.shot img, .shot video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.shot video { object-position: 62% 50%; }
+.is-stage .viewer {
+  position: absolute; z-index: 1;
+  right: var(--f-pad); bottom: var(--f-pad);
+  width: calc(var(--f-pad) * 7); aspect-ratio: 16 / 10;
+  border-radius: calc(var(--radius) / var(--k, 1));
+  box-shadow: 0 0 0 calc(var(--unit) / var(--k, 1)) var(--surface);
   background: var(--fg);
 }
-.tile-link { display: block; width: 100%; height: 100%; }
-.tile video { object-position: 64% 50%; }
-.tile img, .tile video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: opacity var(--d-base) var(--ease), transform var(--d-base) var(--ease);
-}
-.tiles.has-on .tile:not(.is-on) img, .tiles.has-on .tile:not(.is-on) video { opacity: .35; }
-.tile.is-on img, .tile.is-on video { transform: scale(1.03); }
+.is-stage .shot { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity var(--d-base) var(--ease), visibility 0s linear var(--d-base); }
+.is-stage .shot.is-on { opacity: 1; visibility: visible; transition-delay: 0s; }
+.is-stage .shot-link:focus-visible { outline-offset: calc(-2px / var(--k, 1)); }
+.is-stage .shot:active { translate: 0 1px; }
+.deck[data-blueprint] .viewer { outline: var(--hair) dashed var(--tick); outline-offset: calc(var(--unit) / var(--k, 1)); }
 .entry.is-on .entry-title:after { opacity: 1; translate: 0; }
 .entry.is-on :is(.entry-meta, .entry-year) { color: var(--fg); }
+/* Flow (touch, narrow): no hover, so every project image is shown, two to a row, inside the frame padding. */
+.is-flow .viewer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--unit); padding: calc(var(--unit) * 2.5) var(--f-pad) 0; }
+.is-flow .shot { aspect-ratio: 16 / 10; }
+.is-flow .viewer.is-odd .shot:first-child { grid-column: 1 / -1; }
+.is-flow .index { padding-bottom: 0; }
+.contact-email { text-decoration: none; }
 .clip-toggle {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  min-width: 64px;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  position: absolute; left: 0; bottom: 0; min-width: 64px; min-height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
 }
 .clip-toggle > span {
-  padding: 0 var(--unit);
-  border: var(--hairline) solid var(--glass-line);
-  border-radius: var(--radius-focus);
-  background: var(--surface);
-  color: var(--fg);
-  font-size: var(--t-mono);
-  line-height: 24px;
+  padding: 0 var(--unit); border: var(--hairline) solid var(--glass-line); border-radius: var(--radius-focus);
+  background: var(--surface); color: var(--fg); font-family: var(--font-mono); font-size: var(--t-mono); line-height: 24px;
 }
-@media (max-width: 720px) {
-  .deck.is-flow { --tile-h: auto; }
-  .tiles { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-top: 0; }
-  .tiles::-webkit-scrollbar { display: none; }
-  .tile { flex: 0 0 76%; aspect-ratio: 5 / 4; scroll-snap-align: start; }
-}
+.tile .clip-toggle { opacity: 0; transition: opacity var(--d-fast) var(--ease); }
+.tile:hover .clip-toggle, .tile .clip-toggle:focus-visible, .is-flow .tile .clip-toggle { opacity: 1; }
 
-/* Larger hit areas (44px) without changing the type. */
+/* ---- Hit areas of 44px without changing the type. */
 .nav-home { display: inline-flex; align-items: center; min-height: 44px; }
 .nav-link { min-width: 44px; text-align: center; }
-.links a, .project-nav a, .meta dd a, .contact [data-position] { display: inline-block; padding-block: 12px; margin-block: -12px; }
+.links a, .project-nav a, .meta dd a, .contact [data-position] { display: inline-block; padding-block: 12px; margin-block: -12px; min-width: 44px; }
+.meta dd a { padding-block: 14px; margin-block: -14px; }
+.links a { text-align: center; }
+.entry { min-height: 44px; }
 @media (max-width: 720px) {
   .is-flow .intro-links.links, .footer .links, .about-links.links { row-gap: 0; }
   .links a { margin-block: 0; }
+  .footer-row { flex-wrap: wrap; }
+  .footer-row > .mono { white-space: nowrap; }
+  .contact-email { min-height: 44px; min-width: 44px; }
 }
-.entry { min-height: 44px; }
 
-/* Work list: same rows, larger thumbnails in full color. */
+/* ---- Work list: the main site's rows, with larger colour thumbnails. */
 .row { grid-template-columns: calc(var(--unit) * 24) minmax(0, 1fr) auto; }
 .row-thumb { width: calc(var(--unit) * 24); height: calc(var(--unit) * 15); }
 .row-thumb > img { filter: none; }
-.row-thumb.is-empty { border: 0; background: none; }
+.row-thumb.is-icon { background: var(--surface); }
 @media (max-width: 720px) {
   .row { grid-template-columns: minmax(0, 1fr) auto; }
   .row-thumb { display: block; grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 16 / 10; }
-  .row-thumb.is-empty { display: none; }
 }
+.work-item[hidden] { display: none; }
+.strands-project, .strands-hitline { cursor: pointer; }
 
-/* Project figures: images run to the edge of the card. */
-.dg-plate-card.is-bleed { padding: 0; overflow: hidden; }
-.dg-plate-card.is-bleed .dg-plate-grid { gap: var(--unit); }
-.dg-plate-card.is-bleed .media { border-radius: 0; }
-.dg-plate-card.is-bleed .dg-plate-label { padding: 0 calc(var(--unit) * 2) calc(var(--unit) * 1.5); }
+/* ---- Project pages. Figures use the main site's plate card and padding unchanged. */
 .clip { position: relative; }
-.clip > video { width: 100%; }
-.yt { position: relative; display: block; aspect-ratio: 16 / 9; }
+.clip > video { width: 100%; display: block; }
+.clip .clip-toggle { left: calc(var(--unit) * 1); bottom: calc(var(--unit) * 1); }
+.yt { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: var(--radius-focus); overflow: hidden; }
 .yt > img, .yt > iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
 .yt-play {
-  position: absolute;
-  left: calc(var(--unit) * 2);
-  bottom: calc(var(--unit) * 2);
-  padding: calc(var(--unit) * 1.5) calc(var(--unit) * 2);
-  background: var(--fg);
-  color: var(--surface);
-  border-radius: var(--radius);
-  font-size: var(--t-label);
-  line-height: var(--lh-label);
+  position: absolute; left: calc(var(--unit) * 2); bottom: calc(var(--unit) * 2);
+  padding: calc(var(--unit) * 1.5) calc(var(--unit) * 2); background: var(--fg); color: var(--surface);
+  border-radius: var(--radius); font-size: var(--t-label); line-height: var(--lh-label);
 }
 .p-steps { counter-reset: s; margin: var(--unit) 0 0; padding: 0; list-style: none; max-width: var(--measure); }
 .p-steps li { counter-increment: s; position: relative; padding-left: calc(var(--unit) * 4); }
 .p-steps li + li { margin-top: var(--unit); }
 .p-steps li:before {
-  content: counter(s, decimal-leading-zero);
-  position: absolute; left: 0; top: 4px;
+  content: counter(s, decimal-leading-zero); position: absolute; left: 0; top: 4px;
   font-family: var(--font-mono); font-size: var(--t-mono); line-height: var(--lh-mono); color: var(--muted);
 }
 .p-steps li.is-mine:after { content: "mine"; margin-left: var(--unit); font-family: var(--font-mono); font-size: var(--t-mono); color: var(--accent); }
+.p-sec-body > .p-steps + p, .p-sec-body > p + .p-steps { margin-top: calc(var(--unit) * 2); }
+.p-sec-body > .p-findings:first-child, .p-sec-body > .p-metrics-wrap:first-child { margin-top: 0; }
+.p-sec-body > h3 { font-weight: 500; }
+.p-sec-body > .dg { margin-top: calc(var(--unit) * 4); }
+.p-sec-body > .dg:first-child { margin-top: 0; }
+.work-first { margin-top: calc(var(--unit) * 6); }
 
-/* About: the main site's bio column, plus two plain lists. */
+/* ---- About: the main site's bio column, with a portrait beside it and two lists below. */
 .about-grid { gap: calc(var(--unit) * 8); grid-template-columns: minmax(0, 480px) minmax(0, 1fr); padding-block: 48px; display: grid; align-items: start; }
 .about-bio p + p { margin-top: 16px; }
 .about-where { margin-top: 24px; }
 .about-links { margin-top: 8px; }
-.about-fig { justify-self: end; max-width: 368px; }
-.about-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--unit) * 8); margin-top: calc(var(--unit) * 6); }
+.about-fig { justify-self: end; width: 100%; max-width: 368px; margin: 0; }
+.about-fig img { filter: grayscale(1); transition: filter var(--d-base) var(--ease); }
+.about-fig:hover img { filter: none; }
+.about-more { padding-top: 0; }
+.about-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--unit) * 8); }
 .about-list { margin: 0; }
 .about-list > div { padding: calc(var(--unit) * 1.5) 0; border-bottom: var(--hairline) solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--gutter); align-items: baseline; }
 .about-list dt { font-weight: 500; }
@@ -169,23 +126,4 @@ html.home { --fw-nav: max(min(880px, 100vw - 96px), min(var(--frame-w), 100vw - 
   .about-grid { padding-block: 32px; }
   .about-fig { justify-self: start; }
 }
-.work-first { margin-top: calc(var(--unit) * 6); }
-.about-more { padding-top: 0; }
-.about-more .label-row { margin: 0; }
-.p-sec-body > h3 { font-weight: 500; }
-.dg-plate-card.is-bleed .dg-plate-item { min-width: 0; }
-
-/* Current page in the nav: the main site's pill, drawn without script. */
-.nav-link { position: relative; z-index: 0; }
-.nav-link.active { color: var(--surface); }
-.nav-link.active:before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 50%; height: 28px; translate: 0 -50%; border-radius: var(--radius); background: var(--fg); }
-.nav-link.active:hover { color: var(--surface); }
-.p-sec-body > .p-steps + p, .p-sec-body > p + .p-steps { margin-top: calc(var(--unit) * 2); }
-.p-sec-body > .p-findings:first-child, .p-sec-body > .p-metrics-wrap:first-child { margin-top: 0; }
-.row-thumb.is-empty { height: 0; }
-.row-thumb.is-icon { background: var(--surface); }
-@media (max-width: 720px) { .footer-row { flex-wrap: wrap; } .footer-row > .mono { white-space: nowrap; } }
-.links a, .meta dd a { min-width: 44px; text-align: center; }
-.meta dd a { padding-block: 14px; margin-block: -14px; }
-.contact-email { display: inline-block; min-height: 44px; min-width: 44px; }
-.contact [data-position] { min-width: 44px; }
+@media (max-width: 720px) { .work-filter { padding-block: 12px; } .work-filters { padding-block: 0; } }
