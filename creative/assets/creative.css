@@ -138,4 +138,5 @@ html{font-size:clamp(16px,min(1vw,1.9556vh - 1.25px),40px)}
 .about-field{min-height:calc(100vh - 64px);min-height:calc(100dvh - 64px)}
 .about-field .about-bio{color:#16202e}
 .about-field .about-bio .muted{color:#4b5767}
-@media (min-width:721px){.about-field .about-grid{grid-template-columns:minmax(0,40rem) minmax(0,1fr)}}
+@media (min-width:721px){.about-field .about-grid{grid-template-columns:minmax(0,46rem) minmax(0,1fr)}}
+.about-field .about-bio p{max-width:none}

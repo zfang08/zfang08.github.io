@@ -213,17 +213,28 @@
       if (row === e) { row = null; sp.to(0); }
     };
     root.querySelectorAll(".frame-kind .entry").forEach(function (e) {
-      e.addEventListener("pointerenter", function (ev) { if (ev.pointerType === "touch") return; mx = ev.clientX; my = ev.clientY; show(e, "pointer"); });
+      e.addEventListener("pointerenter", function (ev) { if (ev.pointerType === "touch") return; mx = ev.clientX; my = ev.clientY; hasPtr = true; if (!scrolling) show(e, "pointer"); });
       e.addEventListener("pointermove", function (ev) { if (row !== e || mode !== "pointer") return; mx = ev.clientX; my = ev.clientY; place(false); });
       e.addEventListener("pointerleave", function () { hide(e); });
       e.addEventListener("focus", function () { if (e.matches(":focus-visible")) show(e, "focus"); });
       e.addEventListener("blur", function () { hide(e); });
     });
+    /* Rows sliding under a still pointer would otherwise open, start and close a preview on
+       every scroll frame. While the page moves the panel stays shut; it reopens once at rest. */
+    var scrolling = false, hasPtr = false, idle = 0;
+    window.addEventListener("pointermove", function (ev) { if (ev.pointerType !== "touch") { mx = ev.clientX; my = ev.clientY; hasPtr = true; } }, { passive: true });
+    document.addEventListener("pointerleave", function () { hasPtr = false; });
     window.addEventListener("scroll", function () {
-      if (!row || mode !== "pointer") return;
-      var under = document.elementFromPoint(mx, my);
-      under = under && under.closest(".frame-kind .entry");
-      if (under !== row) { hide(row); if (under) show(under, "pointer"); } else place(false);
+      scrolling = true;
+      if (row && mode === "pointer") hide(row);
+      clearTimeout(idle);
+      idle = setTimeout(function () {
+        scrolling = false;
+        if (!hasPtr) return;
+        var under = document.elementFromPoint(mx, my);
+        under = under && under.closest(".frame-kind .entry");
+        if (under) show(under, "pointer");
+      }, 140);
     }, { passive: true });
   }
 
@@ -367,12 +378,15 @@
         cancelIntro();
       }
       scale.to(zoom);
-      if (px >= 0) crossHit();
+      settled = false;
+      clearTimeout(idleT);
+      idleT = setTimeout(function () { settled = true; if (px >= 0) crossHit(); loop.wake(); }, 160);
+      if (!willChange) { willChange = true; track.style.willChange = "transform"; }
       loop.wake();
     }
 
     var lastY = NaN, lastK = NaN, cur = -1, lastMM = "", lastSlide = slots.map(function () { return NaN; });
-    var willChange = false, lastIntro = NaN, lastLine = lines.map(function () { return NaN; });
+    var willChange = false, settled = true, idleT = 0, lastIntro = NaN, lastLine = lines.map(function () { return NaN; });
     function frame() {
       if (driving) {
         window.scrollTo(0, Math.round(scroll.value));
@@ -431,7 +445,7 @@
         var v = lineS[i].value;
         if (v !== lastLine[i]) { lastLine[i] = v; ln.style.transform = v <= 0 ? "" : "translate3d(0, " + (v * 100).toFixed(2) + "%, 0)"; }
       });
-      if (willChange && scale.resting()) { willChange = false; track.style.willChange = ""; track.style.setProperty("--k", k.toFixed(5)); }
+      if (willChange && settled && scale.resting()) { willChange = false; track.style.willChange = ""; track.style.setProperty("--k", k.toFixed(5)); }
       lastY = s; lastK = k;
       return driving;
     }
