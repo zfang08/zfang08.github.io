@@ -105,7 +105,7 @@
 
   /* ------------------------------------------------------------------ title morph between pages */
   document.addEventListener("click", function (ev) {
-    var a = ev.target.closest && ev.target.closest("a.entry[data-slug], a.shot-link[data-slug]");
+    var a = ev.target.closest && ev.target.closest("a.entry[data-slug]");
     if (!a) return;
     var slug = a.getAttribute("data-slug");
     var frame = a.closest(".deck-frame");
@@ -118,33 +118,113 @@
   var MM_SUB = 3, MM_PITCH = 10, MM_ROOM = 96, CROSS_R = 16;
   var deck = document.querySelector(".deck");
 
-  function viewers(root, stage) {
-    /* Row and image belong together: hovering or focusing a row shows its image in the frame's
-       viewer and the image stays until another row takes over. */
-    root.querySelectorAll(".frame-kind").forEach(function (frame) {
-      var viewer = frame.querySelector(".viewer"), index = frame.querySelector(".index");
-      if (!viewer) return;
-      var shots = Array.prototype.slice.call(viewer.querySelectorAll(".shot"));
-      var show = function (slug) {
-        var hit = viewer.querySelector('.shot[data-for="' + slug + '"]');
-        if (!hit) return;
-        shots.forEach(function (s) {
-          var on = s === hit, v = s.querySelector("video");
-          s.classList.toggle("is-on", on);
-          var link = s.querySelector("a");
-          if (stage && link) link.tabIndex = -1; /* the row is the keyboard link */
-          if (v) { if (on && stage && !reduce.matches) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }
-        });
-      };
-      index.querySelectorAll(".entry[data-slug]").forEach(function (e) {
-        var slug = e.getAttribute("data-slug");
-        var on = function () { e.classList.add("is-on"); show(slug); };
-        var off = function () { e.classList.remove("is-on"); };
-        e.addEventListener("pointerenter", on); e.addEventListener("pointerleave", off);
-        e.addEventListener("focus", on); e.addEventListener("blur", off);
-      });
-      if (stage && shots[0]) show(shots[0].getAttribute("data-for"));
+  function previews(root) {
+    /* Stage only. A row shows its project on hover or focus, in a panel that lives in viewport
+       space (outside the scaled track) and follows the pointer on the deck's springs.
+       Each project moves: a clip, flipping sections, or a slow sequence of stills. */
+    var GAP = 20, EDGE = 16, HOLD = 1400, FLIP = 420;
+    var peek = el("div", "peek", { "aria-hidden": "true" }, '<div class="peek-in"></div>');
+    document.body.appendChild(peek);
+    var inner = peek.firstChild, items = new Map();
+    var build = function (e) {
+      if (items.has(e) || !e.hasAttribute("data-peek")) return items.get(e);
+      var d = JSON.parse(e.getAttribute("data-peek")), node = el("div", "peek-item"), it = { node: node, d: d, timer: 0, i: 0 };
+      if (d.video) {
+        var v = el("video", "", { poster: d.poster, preload: reduce.matches ? "none" : "auto", playsinline: "", loop: "" });
+        v.muted = true; if (d.pos) v.style.objectPosition = d.pos;
+        v.appendChild(el("source", "", { src: d.video + ".webm", type: "video/webm" }));
+        v.appendChild(el("source", "", { src: d.video + ".mp4", type: "video/mp4" }));
+        node.appendChild(v); it.video = v;
+      } else {
+        it.imgs = [d.img].concat(d.seq || []).map(function (src) { var im = el("img", "", { alt: "", src: src, decoding: "async" }); node.appendChild(im); return im; });
+        if (d.flip) { it.flip = el("div", "peek-flip", null, "<i></i>"); node.appendChild(it.flip); }
+      }
+      inner.appendChild(node); items.set(e, it); return it;
+    };
+    var start = function (it) {
+      if (reduce.matches) return;
+      if (it.video) { var p = it.video.play(); if (p && p.catch) p.catch(function () {}); }
+      else if (it.flip) it.timer = setInterval(function () { it.i = (it.i + 1) % 11; it.flip.style.setProperty("--i", it.i); }, FLIP);
+      else if (it.imgs.length > 1) it.timer = setInterval(function () {
+        it.i = (it.i + 1) % it.imgs.length;
+        it.imgs.forEach(function (im, k) { if (k) im.classList.toggle("is-on", k <= it.i); });
+      }, HOLD);
+    };
+    var stop = function (it) {
+      clearInterval(it.timer); it.timer = 0; it.i = 0;
+      if (it.video) { it.video.pause(); try { it.video.currentTime = 0; } catch (x) {} }
+      else { it.imgs.forEach(function (im) { im.classList.remove("is-on"); }); if (it.flip) it.flip.style.setProperty("--i", 0); }
+    };
+    root.querySelectorAll(".frame-kind").forEach(function (f) {
+      var warm = function () { f.querySelectorAll(".entry[data-peek]").forEach(build); };
+      f.addEventListener("pointerenter", warm); f.addEventListener("focusin", warm);
     });
+
+    var sx = new Spring(0, SPR.scale, 0.05), sy = new Spring(0, SPR.scale, 0.05), sp = new Spring(0, SPR.scale, 0.001);
+    var row = null, cur = null, mode = null, mx = 0, my = 0, lx = NaN, ly = NaN, lp = NaN;
+    var place = function (snap) {
+      if (!row) return;
+      var r = row.getBoundingClientRect(), w = peek.offsetWidth, h = peek.offsetHeight;
+      var vw = doc.clientWidth, vh = window.innerHeight, x, y;
+      if (mode === "focus") { x = r.right - w; y = r.bottom + GAP / 2; if (y + h > vh - EDGE) y = r.top - GAP / 2 - h; }
+      else {
+        x = mx + GAP; if (x + w > vw - EDGE) x = mx - GAP - w;
+        y = Math.max(my + GAP, r.bottom + GAP / 2); if (y + h > vh - EDGE) y = Math.min(my - GAP, r.top - GAP / 2) - h;
+      }
+      x = clamp(x, EDGE, vw - EDGE - w); y = clamp(y, EDGE, vh - EDGE - h);
+      if (snap || reduce.matches) { sx.set(x); sy.set(y); loop.wake(); } else { sx.to(x); sy.to(y); }
+    };
+    loop.subscribe(function () {
+      if (row && mode === "focus") place(false);
+      if (sx.value !== lx || sy.value !== ly) {
+        lx = sx.value; ly = sy.value;
+        peek.style.transform = "translate3d(" + lx.toFixed(1) + "px, " + ly.toFixed(1) + "px, 0)";
+      }
+      if (sp.value !== lp) {
+        lp = sp.value;
+        var v = clamp(lp, 0, 1);
+        inner.style.opacity = v.toFixed(3);
+        inner.style.transform = "scale(" + (0.94 + 0.06 * lp).toFixed(4) + ")";
+        peek.style.visibility = v > 0.004 ? "visible" : "hidden";
+        if (v <= 0.004 && !row && cur) { stop(cur); cur.node.classList.remove("is-on"); cur = null; }
+      }
+      return !!row && mode === "focus";
+    });
+    var mark = function (e, on) {
+      e.classList.toggle("is-on", on);
+      e.closest(".index").classList.toggle("has-on", on);
+    };
+    var show = function (e, m) {
+      if (row && row !== e) mark(row, false);
+      mark(e, true);
+      var it = build(e);
+      if (!it) { row = null; sp.to(0); return; }
+      var fresh = sp.target === 0 && sp.value < 0.05;
+      row = e; mode = m;
+      if (cur !== it) {
+        if (cur) { stop(cur); cur.node.classList.remove("is-on"); }
+        cur = it; it.node.classList.add("is-on"); start(it);
+      }
+      place(fresh);
+      sp.to(1);
+    };
+    var hide = function (e) {
+      mark(e, false);
+      if (row === e) { row = null; sp.to(0); }
+    };
+    root.querySelectorAll(".frame-kind .entry").forEach(function (e) {
+      e.addEventListener("pointerenter", function (ev) { if (ev.pointerType === "touch") return; mx = ev.clientX; my = ev.clientY; show(e, "pointer"); });
+      e.addEventListener("pointermove", function (ev) { if (row !== e || mode !== "pointer") return; mx = ev.clientX; my = ev.clientY; place(false); });
+      e.addEventListener("pointerleave", function () { hide(e); });
+      e.addEventListener("focus", function () { if (e.matches(":focus-visible")) show(e, "focus"); });
+      e.addEventListener("blur", function () { hide(e); });
+    });
+    window.addEventListener("scroll", function () {
+      if (!row || mode !== "pointer") return;
+      var under = document.elementFromPoint(mx, my);
+      under = under && under.closest(".frame-kind .entry");
+      if (under !== row) { hide(row); if (under) show(under, "pointer"); } else place(false);
+    }, { passive: true });
   }
 
   function stageChrome(slots, n) {
@@ -425,8 +505,7 @@
 
   if (deck) {
     var coarse = window.matchMedia(COARSE);
-    viewers(deck, !coarse.matches);
-    if (coarse.matches) initFlow(); else initStage();
+    if (coarse.matches) initFlow(); else { initStage(); previews(deck); }
     coarse.addEventListener("change", function () { window.location.reload(); });
   }
 

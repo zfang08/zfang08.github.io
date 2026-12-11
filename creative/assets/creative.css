@@ -13,33 +13,33 @@
    frames may be taller than 720 (the image tiles need the room), so each slot carries
    its own offset (--y) and height (--h) in design pixels; and the tiles themselves. */
 .is-stage .deck-slot { top: calc(var(--frame-h) / -2 + var(--y) * 1px); height: calc(var(--h) * 1px); }
-/* Every frame keeps the main site's 1200 x 720 card. The one addition is a viewer: a 16:10
-   image set on the frame's bottom-right padding corner, in front of the giant word. It shows
-   the project whose row is hovered or focused. */
-.viewer { margin: 0; padding: 0; list-style: none; }
-.shot { background: var(--fg); overflow: hidden; border-radius: calc(var(--radius) / var(--k, 1)); }
-.shot-link { display: block; width: 100%; height: 100%; }
-.shot img, .shot video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.shot video { object-position: 62% 50%; }
-.is-stage .viewer {
-  position: absolute; z-index: 1;
-  right: var(--f-pad); bottom: var(--f-pad);
-  width: calc(var(--f-pad) * 7); aspect-ratio: 16 / 10;
-  border-radius: calc(var(--radius) / var(--k, 1));
-  box-shadow: 0 0 0 calc(var(--unit) / var(--k, 1)) var(--surface);
-  background: var(--fg);
-}
-.is-stage .shot { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity var(--d-base) var(--ease), visibility 0s linear var(--d-base); }
-.is-stage .shot.is-on { opacity: 1; visibility: visible; transition-delay: 0s; }
-.is-stage .shot-link:focus-visible { outline-offset: calc(-2px / var(--k, 1)); }
-.is-stage .shot:active { translate: 0 1px; }
-.deck[data-blueprint] .viewer { outline: var(--hair) dashed var(--tick); outline-offset: calc(var(--unit) / var(--k, 1)); }
+/* Every frame is the main site's 1200 x 720 card: rows and the giant word, nothing else.
+   Images appear only on intent: a preview panel that follows the pointer. */
 .entry.is-on .entry-title:after { opacity: 1; translate: 0; }
 .entry.is-on :is(.entry-meta, .entry-year) { color: var(--fg); }
-/* Flow (touch, narrow): no hover, so every project image is shown, two to a row, inside the frame padding. */
-.is-flow .viewer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--unit); padding: calc(var(--unit) * 2.5) var(--f-pad) 0; }
-.is-flow .shot { aspect-ratio: 16 / 10; }
-.is-flow .viewer.is-odd .shot:first-child { grid-column: 1 / -1; }
+.index.has-on .entry:not(.is-on) .entry-title { color: var(--muted); }
+.entry-title { transition: color var(--d-fast) var(--ease); }
+.peek {
+  position: fixed; z-index: 9; left: 0; top: 0;
+  width: clamp(280px, 27vw, 400px); aspect-ratio: 16 / 10;
+  pointer-events: none; visibility: hidden; will-change: transform;
+}
+.peek-in { position: absolute; inset: 0; border-radius: var(--radius); overflow: hidden; background: var(--fg); box-shadow: 0 0 0 var(--hairline) var(--glass-line); transform-origin: 0 0; }
+.peek-item, .peek-item > img, .peek-item > video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.peek-item { opacity: 0; transition: opacity var(--d-base) var(--ease); }
+.peek-item.is-on { opacity: 1; }
+.peek-item > img, .peek-item > video { object-fit: cover; }
+.peek-item > img + img { opacity: 0; transition: opacity .3s var(--ease); }
+.peek-item > img + img.is-on { opacity: 1; }
+.peek-flip { position: absolute; right: var(--unit); bottom: var(--unit); padding: calc(var(--unit) * .5); background: var(--surface); border-radius: var(--radius-focus); }
+.peek-flip > i { display: block; width: 136px; aspect-ratio: 204 / 154; background: url(../media/sections-sprite.webp) calc(-136px * var(--i, 0)) 0 / 1496px 100%; }
+/* Flow (touch, narrow): no hover, so the project images sit in a two-column grid under the list,
+   inside the frame padding. */
+.thumbs { display: none; margin: 0; list-style: none; }
+.is-flow .thumbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--unit); padding: calc(var(--unit) * 2.5) var(--f-pad) 0; }
+.is-flow .thumbs.is-odd li:first-child { grid-column: 1 / -1; }
+.thumbs a { display: block; }
+.entry-thumb { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-focus); box-shadow: 0 0 0 var(--hairline) var(--glass-line); }
 .is-flow .index { padding-bottom: 0; }
 .contact-email { text-decoration: none; }
 .clip-toggle {
