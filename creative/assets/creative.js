@@ -329,8 +329,8 @@
       g.vw = doc.clientWidth; g.vh = window.innerHeight;
       g.nav = parseFloat(getComputedStyle(doc).getPropertyValue("--nav-height")) || 64;
       g.stageH = g.vh - g.nav;
-      g.d = clamp(Math.min(g.vw / Q.fitW, g.vh / Q.fitH), Q.minScale, 1);
-      g.floor = reduce.matches ? g.d : Math.min(Q.floor, g.d);
+      g.d = Math.max(Q.minScale, Math.min(0.75 * g.vw / Q.frameW, 0.88 * g.stageH / Q.frameH));
+      g.floor = reduce.matches ? g.d : g.d * 2 / 3;
       g.max = Math.round(g.floor * C[n - 1]);
       doc.style.setProperty("--deck-d", g.d.toFixed(5));
       ghost.style.height = g.vh + g.max + "px";
