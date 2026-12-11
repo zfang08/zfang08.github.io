@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sectional Sampling — Zheng Fang</title>
+<meta name="description" content="A controllable image-generation workflow: a fine-tuned image model designs a building one cross-section at a time. Published at ACADIA 2024.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sectional Sampling — Zheng Fang">
+<meta property="og:description" content="A controllable image-generation workflow: a fine-tuned image model designs a building one cross-section at a time. Published at ACADIA 2024.">
+<meta property="og:image" content="https://zfang08.github.io/creative/media/og-sectional.jpg">
+<meta property="og:url" content="https://zfang08.github.io/creative/sectional/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon-dot.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/creative/media/sectional-hero-1920.webp" imagesrcset="/creative/media/sectional-hero-992.webp 992w, /creative/media/sectional-hero-1920.webp 1920w" imagesizes="(max-width: 1040px) calc(100vw - 48px), 992px" fetchpriority="high">
+<link rel="stylesheet" href="/creative/assets/creative.css">
+<script src="/creative/assets/creative.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+<nav class="nav-row" aria-label="Primary">
+<a class="nav-home" href="/creative/">Zheng Fang</a>
+<ul class="nav-list">
+<li class="nav-case"><a class="nav-link" href="/creative/sectional/" aria-current="page"><span>Sectional</span></a></li>
+<li class="nav-case"><a class="nav-link" href="/creative/trace/"><span>TRACE</span></a></li>
+<li class="nav-case"><a class="nav-link" href="/creative/streets/"><span>Streets</span></a></li>
+<li class="nav-case"><a class="nav-link" href="/creative/making/"><span>Making</span></a></li>
+<li><a class="nav-link" href="/creative/Zheng_Fang_Resume_Creative_Technologist.pdf"><span>Resume</span></a></li>
+</ul>
+</nav>
+</header>
+
+<main id="main" class="wrap">
+<article>
+<header class="case-head">
+<div>
+<p class="crumb mono"><a href="/creative/">← Index</a><span>01 / 04</span></p>
+<h1 class="case-title">Sectional Sampling</h1>
+<p class="lead">A controllable image-generation workflow. An image model designs a building one cross-section at a time, and the sections stack back into a 3D model.</p>
+</div>
+<dl class="facts small">
+<div><dt class="mono">Role</dt><dd>First author: idea, dataset, LoRA training, 3D reconstruction, figures, paper</dd></div>
+<div><dt class="mono">Team</dt><dd>With Xuechen Li (Harvard), Mingyang Sun (MIT) and Runjia Tian (Harvard, advisor)</dd></div>
+<div><dt class="mono">Year</dt><dd>2023–24</dd></div>
+<div><dt class="mono">Tools</dt><dd>Stable Diffusion 1.5, LoRA, ControlNet, CLIP, Python, Rhino/Grasshopper, marching cubes</dd></div>
+<div><dt class="mono">Status</dt><dd>Published · ACADIA 2024</dd></div>
+<div class="fact-links"><dt class="mono">Links</dt><dd><a href="https://papers.cumincad.org/cgi-bin/works/paper/acadia24_v2_92" target="_blank" rel="noopener">Paper ↗</a><a href="/work/sectional/">Full write-up →</a></dd></div>
+</dl>
+</header>
+
+<figure class="fig fig-hero">
+<div class="fig-head"><span class="mono">Fig. 1</span><span class="fig-title">A generated house</span></div>
+<img class="media" src="/creative/media/sectional-hero-1920.webp" srcset="/creative/media/sectional-hero-992.webp 992w, /creative/media/sectional-hero-1920.webp 1920w" sizes="(max-width: 1040px) calc(100vw - 48px), 992px" width="1920" height="1280" alt="Wireframe render of a generated house with a saw-tooth roof, standing on a dark perspective grid." fetchpriority="high">
+<figcaption>Mesh rebuilt from 300 generated sections, on the Mother House outline. Render by me.</figcaption>
+</figure>
+
+<section class="sec ">
+<h2><span class="sec-n mono">01</span>The designer’s problem</h2>
+<div class="sec-body">
+<p>A designer wants detail and control from a generator at the same time. Tools that generate 3D buildings directly give coarse shapes that are hard to steer. Image models are very good at detailed 2D pictures.</p><p>Architects already describe a building as a stack of cross-sections. So the question was whether an image model could produce a building one section at a time.</p><ul class="dash"><li>Rule-based generators, such as shape grammars, only produce what their rules allow.</li><li>3D GANs output 64×64×64 voxels with little user control.</li><li>Earlier section-stacking methods left gaps and floating artifacts between neighbouring sections.</li></ul>
+</div>
+</section>
+
+<section class="sec ">
+<h2><span class="sec-n mono">02</span>The workflow</h2>
+<div class="sec-body">
+<div class="grid-steps"><ol class="steps"><li>Cut 9 precedent buildings into section drawings in Grasshopper: 50 per building, at 1024×768.</li><li>Fine-tune Stable Diffusion 1.5 with LoRA, one model per building.</li><li>Generate 11 key sections. One ControlNet reads the building outline, a second reads the previous section.</li><li>Fill the 289 sections in between by interpolating in latent space. CLIP ranks the candidates.</li><li>Stack the 300 sections in Grasshopper and rebuild a watertight mesh with marching cubes.</li></ol><figure class="shot shot-plain"><img class="media" src="/creative/media/sectional-sectioning-976.webp" srcset="/creative/media/sectional-sectioning-640.webp 640w, /creative/media/sectional-sectioning-976.webp 976w" sizes="(max-width: 720px) calc(100vw - 48px), 364px" width="976" height="1052" alt="A precedent house drawn in axonometric above its stack of evenly spaced section cuts." loading="lazy" decoding="async"><figcaption>Step 1. A precedent house and its sections. Each slice is one training image. Drawing by me.</figcaption></figure></div>
+</div>
+</section>
+
+<figure class="fig ">
+<div class="fig-head"><span class="mono">Fig. 2</span><span class="fig-title">Every 30th section of three generated houses</span></div>
+<img class="media" src="/work/sectional/section-strip.png" width="2400" height="662" loading="lazy" decoding="async" alt="Four rows of eleven black-and-white section drawings. Three rows show different interiors inside the same saw-tooth outline; the last row is the outline alone.">
+<figcaption>Sections 0 to 300, left to right. Three LoRA models on one outline (bottom row). From my project boards.</figcaption>
+</figure>
+
+<section class="sec sec-wide">
+<h2><span class="sec-n mono">03</span>Model and designer</h2>
+<div class="sec-body">
+<div class="split">
+<div class="split-col frame"><h3>The model does</h3><ul class="dash"><li>Learns one building’s way of dividing space from 50 section drawings.</li><li>Draws each key section inside the given outline, continuing from the section before it.</li><li>Proposes the in-between sections. CLIP keeps the best candidate.</li></ul></div>
+<div class="split-col frame is-human"><h3>I decided or did by hand</h3><ul class="dash"><li>Chose the 9 precedents, repaired their models and curated the sections.</li><li>Chose which building gives the outline and which gives the style.</li><li>Set the run: 10 seeds for the first section, outline weight 1, previous-section weight 0.4.</li><li>Built the 3D reconstruction, and made the renders and 3D prints.</li></ul></div>
+</div>
+</div>
+</section>
+
+<figure class="fig ">
+<div class="fig-head"><span class="mono">Fig. 3</span><span class="fig-title">Three building types</span></div>
+<img class="media" src="/creative/media/sectional-types-1984.webp" srcset="/creative/media/sectional-types-992.webp 992w, /creative/media/sectional-types-1984.webp 1984w" sizes="(max-width: 1040px) calc(100vw - 48px), 992px" width="1984" height="1075" alt="Three generated buildings shown as white meshes: a house, a museum and an office, each beside small cut-away views in red." loading="lazy" decoding="async">
+<figcaption>House, museum, office. Each takes its outline from one precedent and its LoRA from another. Figure from the paper.</figcaption>
+</figure>
+
+<section class="sec ">
+<h2><span class="sec-n mono">04</span>Outputs</h2>
+<div class="sec-body">
+<ul class="stats"><li class="stat"><span class="stat-n">1024×768×300</span><span class="stat-l small">voxels in the rebuilt mesh</span></li><li class="stat"><span class="stat-n">64×64×64</span><span class="stat-l small">the 3D GANs the paper surveys</span></li><li class="stat"><span class="stat-n">9 × ~3 h</span><span class="stat-l small">LoRA models × training time, one GPU</span></li><li class="stat"><span class="stat-n">11 → 300</span><span class="stat-l small">key sections → interpolated</span></li></ul><p>The pipeline ran on houses, museums and offices. The meshes are watertight, so they printed as they were.</p>
+</div>
+</section>
+
+<figure class="fig ">
+<div class="fig-head"><span class="mono">Fig. 4</span><span class="fig-title">Inside the generated museum</span></div>
+<img class="media" src="/creative/media/sectional-interior-1600.webp" srcset="/creative/media/sectional-interior-992.webp 992w, /creative/media/sectional-interior-1600.webp 1600w" sizes="(max-width: 1040px) calc(100vw - 48px), 992px" width="1600" height="960" alt="Wireframe interior of the generated museum, glowing white on black, with human figures for scale." loading="lazy" decoding="async">
+<figcaption>Yale Center for British Art outline, Museum of Image and Sound LoRA. Render by me.</figcaption>
+</figure>
+
+<section class="sec ">
+<h2><span class="sec-n mono">05</span>One decision</h2>
+<div class="sec-body">
+<div class="decision frame"><span class="mono">Decision</span><h3>Generate 11 sections and interpolate the other 289.</h3><p>A model at this resolution is a stack of 300 images. Generating every one with full conditioning is slow, and independent samples don’t line up.</p><p>Interpolating between neighbouring keys is cheaper and keeps adjacent sections continuous. The cost: it can soften sharp corners along the stacking axis.</p></div>
+</div>
+</section>
+
+<figure class="fig">
+<div class="fig-head"><span class="mono">Fig. 5</span><span class="fig-title">3D prints of generated meshes</span></div>
+<div class="grid-2">
+<figure class="shot "><img class="media" src="/creative/media/sectional-print-houses-976.webp" srcset="/creative/media/sectional-print-houses-640.webp 640w, /creative/media/sectional-print-houses-976.webp 976w" sizes="(max-width: 720px) calc(100vw - 48px), (max-width: 1040px) calc(50vw - 32px), 488px" width="976" height="1099" alt="Three small white 3D-printed houses with saw-tooth roofs on a pale blue surface." loading="lazy" decoding="async"><figcaption>Mother House outline with three different house LoRAs.</figcaption></figure>
+<figure class="shot "><img class="media" src="/creative/media/sectional-print-office-976.webp" srcset="/creative/media/sectional-print-office-640.webp 640w, /creative/media/sectional-print-office-976.webp 976w" sizes="(max-width: 720px) calc(100vw - 48px), (max-width: 1040px) calc(50vw - 32px), 488px" width="976" height="1098" alt="A white 3D-printed office block with a dense grid of floors and openings." loading="lazy" decoding="async"><figcaption>Office: UC Innovation Center outline, Larkin Building LoRA. Prints and photos by me.</figcaption></figure>
+</div>
+</figure>
+<section class="sec ">
+<h2><span class="sec-n mono">06</span>Limits</h2>
+<div class="sec-body">
+<ul class="dash"><li>Evaluation is visual only. The paper reports no quantitative quality metric, user study or inference runtime.</li><li>Stacked slices can leave a sawtooth edge on the mesh. A different mesh size at reconstruction reduces it.</li><li>It depends on good 3D models. Few exist, so the precedents had to be repaired by hand.</li><li>It is compute-heavy at high resolution, and it does not yet generate function-specific spaces.</li></ul>
+</div>
+</section>
+
+</article>
+<nav class="pager" aria-label="More work">
+<a class="frame pager-back" href="/creative/"><span class="mono">Back</span><span class="pager-title">← Index</span></a>
+<a class="frame pager-next" href="/creative/trace/"><img class="pager-thumb" src="/creative/media/card-trace-976.webp" srcset="/creative/media/card-trace-640.webp 640w, /creative/media/card-trace-976.webp 976w" sizes="144px" width="976" height="610" alt="TRACE map with an AI summary panel on the left and mine markers over dark pollution zones." loading="lazy" decoding="async"><span class="pager-text"><span class="mono">Next case</span><span class="pager-title">TRACE →</span></span></a>
+</nav>
+
+</main>
+<footer class="wrap footer">
+<div class="footer-row small">
+<span>© 2026 Zheng Fang</span>
+<ul class="footer-links">
+<li><a href="/creative/">Index</a></li><li><a href="/creative/sectional/">Sectional</a></li><li><a href="/creative/trace/">TRACE</a></li><li><a href="/creative/streets/">Streets</a></li><li><a href="/creative/making/">Making</a></li>
+<li><a href="/creative/Zheng_Fang_Resume_Creative_Technologist.pdf">Resume</a></li>
+<li><a href="mailto:zfang081999@gmail.com">Email</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRACE — Zheng Fang</title>
+<meta name="description" content="An interactive map that links 538 acid mine drainage sites in Pennsylvania to nearby mines, streams and water tests, with Claude summaries of each site.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TRACE — Zheng Fang">
+<meta property="og:description" content="An interactive map that links 538 acid mine drainage sites in Pennsylvania to nearby mines, streams and water tests, with Claude summaries of each site.">
+<meta property="og:image" content="https://zfang08.github.io/creative/media/og-trace.jpg">
+<meta property="og:url" content="https://zfang08.github.io/creative/trace/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon-dot.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/work/trace/sim-poster.jpg" fetchpriority="high">
+<link rel="stylesheet" href="/creative/assets/creative.css">
+<script src="/creative/assets/creative.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+<nav class="nav-row" aria-label="Primary">
+<a class="nav-home" href="/creative/">Zheng Fang</a>
+<ul class="nav-list">
+<li class="nav-case"><a class="nav-link" href="/creative/sectional/"><span>Sectional</span></a></li>
+<li class="nav-case"><a class="nav-link" href="/creative/trace/" aria-current="page"><span>TRACE</span></a></li>
+<li class="nav-case"><a class="nav-link" href="/creative/streets/"><span>Streets</span></a></li>
+<li class="nav-case"><a class="nav-link" href="/creative/making/"><span>Making</span></a></li>
+<li><a class="nav-link" href="/creative/Zheng_Fang_Resume_Creative_Technologist.pdf"><span>Resume</span></a></li>
+</ul>
+</nav>
+</header>
+
+<main id="main" class="wrap">
+<article>
+<header class="case-head">
+<div>
+<p class="crumb mono"><a href="/creative/">← Index</a><span>02 / 04</span></p>
+<h1 class="case-title">TRACE</h1>
+<p class="lead">An interactive map of acid mine drainage in Pennsylvania. Click a pollution site and see the mines behind it, the streams below it and the water tests that record it.</p>
+</div>
+<dl class="facts small">
+<div><dt class="mono">Role</dt><dd>All software: data pipeline, Flask API, React + Mapbox frontend, deployment</dd></div>
+<div><dt class="mono">Team</dt><dd>With Sophia Liao (video, presentation, ideation). All software is mine.</dd></div>
+<div><dt class="mono">Year</dt><dd>2026</dd></div>
+<div><dt class="mono">Tools</dt><dd>React 18, Vite, Mapbox GL JS, Python, Flask, AWS Elastic Beanstalk, Claude API</dd></div>
+<div><dt class="mono">Status</dt><dd>Deployed · 2026</dd></div>
+<div class="fact-links"><dt class="mono">Links</dt><dd><a href="https://youtu.be/E5lOi_p7UxE" target="_blank" rel="noopener">Demo video ↗</a><a href="https://github.com/zfang08/TRACE---AMD-Harm-Explorer" target="_blank" rel="noopener">Code ↗</a><a href="/work/trace/">Full write-up →</a></dd></div>
+</dl>
+</header>
+
+<figure class="fig fig-hero" data-clip="">
+<div class="fig-head"><span class="mono">Fig. 1</span><span class="fig-title">Transport simulation</span><button class="toggle fig-ctl mono" type="button" data-toggle="the clip" aria-label="Pause the clip"><span>Pause</span></button></div>
+<div class="clip">
+<video class="media" muted loop playsinline preload="none" width="1280" height="674" poster="/work/trace/sim-poster.jpg" aria-label="Screen recording of TRACE: after pressing simulate, red particles leave the selected discharge sites and move down the streams.">
+<source src="/work/trace/sim.webm" type="video/webm">
+<source src="/work/trace/sim.mp4" type="video/mp4">
+</video>
+</div>
+<figcaption>From the demo video, looped and muted. Particles leave the selected discharges and drift down the stream network.</figcaption>
+</figure>
+
+<section class="sec ">
+<h2><span class="sec-n mono">01</span>Reader and problem</h2>
+<div class="sec-body">
+<p>TRACE is for investigators, journalists and students who need to follow pollution from a mine to a stream. They are not hydrologists.</p><p>In Pennsylvania’s old coal region, hundreds of mine sites leak acidic, metal-laden water into streams. The evidence is public, but it sits in separate systems: PA DEP’s mine records, USGS stream networks and gauges, and EPA’s Water Quality Portal.</p><p>None of them links a mine to the discharge it feeds, or a discharge to the streams and stations below it. The sources share no keys, and each has its own units and names.</p>
+</div>
+</section>
+
+<section class="sec ">
+<h2><span class="sec-n mono">02</span>The interaction</h2>
+<div class="sec-body">
+<p>I built all three parts.</p><ol class="steps"><li><strong>Guided tour.</strong> A tour introduces the map. The demo video shows it.</li><li><strong>Evidence panel.</strong> Click any of the 538 discharges. One panel shows the mines within 2 km, the 20 km of stream below, the stations that tested the water and a severity rating.</li><li><strong>Particle animation.</strong> Pick up to 30 discharges and press simulate. Up to 4,500 particles drift down the stream network.</li></ol>
+</div>
+</section>
+
+<figure class="fig">
+<div class="fig-head"><span class="mono">Fig. 2</span><span class="fig-title">Evidence panel and particle animation</span></div>
+<div class="grid-2">
+<figure class="shot "><img class="media" src="/creative/media/trace-panel-960.webp" srcset="/creative/media/trace-panel-640.webp 640w, /creative/media/trace-panel-960.webp 960w" sizes="(max-width: 720px) calc(100vw - 48px), (max-width: 1040px) calc(50vw - 32px), 488px" width="960" height="720" alt="Close-up of the evidence panel: an AI summary paragraph for discharge 4161-01, an Ask AI field and a Simulate Transport button." loading="lazy" decoding="async"><figcaption>The panel for one discharge: Claude’s summary, a question field, and the sources queued for simulation.</figcaption></figure>
+<figure class="shot "><img class="media" src="/creative/media/trace-particles-899.webp" srcset="/creative/media/trace-particles-640.webp 640w, /creative/media/trace-particles-899.webp 899w" sizes="(max-width: 720px) calc(100vw - 48px), (max-width: 1040px) calc(50vw - 32px), 488px" width="899" height="674" alt="Close-up of the map during a simulation: red particle trails run along streams between mine markers." loading="lazy" decoding="async"><figcaption>Simulation running. Red particles follow the streams away from nine selected discharges.</figcaption></figure>
+</div>
+</figure>
+<section class="sec sec-wide">
+<h2><span class="sec-n mono">03</span>Claude and the reader</h2>
+<div class="sec-body">
+<div class="split">
+<div class="split-col frame"><h3>Claude Haiku does</h3><ul class="dash"><li>Receives one site’s numbers and writes a short summary of its evidence.</li><li>Answers a question about that site from the same numbers.</li><li>Builds none of the links. A Python pipeline computes every join between mine, stream and station offline.</li></ul></div>
+<div class="split-col frame is-human"><h3>The reader does</h3><ul class="dash"><li>Chooses the site and reads the linked records beside the summary.</li><li>Chooses which discharges go into the simulation.</li><li>Asks follow-up questions in the panel.</li></ul></div>
+</div><p>Severity is not the model’s call either. It is the worse of PA DEP’s priority and the water chemistry.</p>
+</div>
+</section>
+
+<section class="sec ">
+<h2><span class="sec-n mono">04</span>One decision</h2>
+<div class="sec-body">
+<div class="grid-steps"><div class="decision frame"><span class="mono">Decision</span><h3>Tune the animation to be readable, not calibrated.</h3><p>The readers are investigators and journalists, not hydrologists. So the animation has to read as an illustration, not a model result.</p><p>Drift, spread and decay are set so a reader can follow the plume downstream.</p></div><figure class="shot "><img class="media" src="/creative/media/trace-start-899.webp" srcset="/creative/media/trace-start-640.webp 640w, /creative/media/trace-start-899.webp 899w" sizes="(max-width: 720px) calc(100vw - 48px), 364px" width="899" height="674" alt="Close-up of the map at the start of a simulation: short red streaks leave each selected discharge marker." loading="lazy" decoding="async"><figcaption>The start of a run: particles leave each selected discharge.</figcaption></figure></div>
+</div>
+</section>
+
+<figure class="fig ">
+<div class="fig-head"><span class="mono">Fig. 3</span><span class="fig-title">Demo</span></div>
+<a class="yt" href="https://youtu.be/E5lOi_p7UxE" target="_blank" rel="noopener" data-yt="E5lOi_p7UxE" data-title="TRACE demo video">
+<img class="" src="/creative/media/trace-demo-poster-1920.webp" srcset="/creative/media/trace-demo-poster-992.webp 992w, /creative/media/trace-demo-poster-1920.webp 1920w" sizes="(max-width: 1040px) calc(100vw - 48px), 992px" width="1920" height="1010" alt="The TRACE map: evidence panel on the left, mine and discharge markers in the centre, layer legend on the right." loading="lazy" decoding="async">
+<span class="yt-play">▶ Play the demo <span class="visually-hidden">on YouTube</span></span>
+</a>
+<figcaption>A walkthrough: the guided tour, picking a discharge, its evidence panel, and the transport simulation. The player loads on click.</figcaption>
+</figure>
+
+<section class="sec ">
+<h2><span class="sec-n mono">05</span>Result and limits</h2>
+<div class="sec-body">
+<ul class="stats"><li class="stat"><span class="stat-n">538</span><span class="stat-l small">discharge sites linked</span></li><li class="stat"><span class="stat-n">5</span><span class="stat-l small">public datasets joined</span></li><li class="stat"><span class="stat-n">474</span><span class="stat-l small">sites with a mine within 2 km</span></li><li class="stat"><span class="stat-n">334</span><span class="stat-l small">sites with a sampled station downstream</span></li></ul><ul class="dash"><li>The animation is an illustration. It is not a calibrated transport model.</li><li>Severity uses absolute thresholds. Net acidity would be a better score, and the data for it is already in every record.</li><li>The first load pulls 11.8 MB of uncompressed JSON.</li><li>There is no test suite. The build and manual checks are the only verification.</li></ul>
+</div>
+</section>
+
+</article>
+<nav class="pager" aria-label="More work">
+<a class="frame pager-back" href="/creative/"><span class="mono">Back</span><span class="pager-title">← Index</span></a>
+<a class="frame pager-next" href="/creative/streets/"><img class="pager-thumb" src="/creative/media/card-streets-976.webp" srcset="/creative/media/card-streets-640.webp 640w, /creative/media/card-streets-976.webp 976w" sizes="144px" width="976" height="610" alt="Map of Boston covered in vertical bars coloured by window-to-wall ratio." loading="lazy" decoding="async"><span class="pager-text"><span class="mono">Next case</span><span class="pager-title">Prompts to Perception →</span></span></a>
+</nav>
+
+</main>
+<footer class="wrap footer">
+<div class="footer-row small">
+<span>© 2026 Zheng Fang</span>
+<ul class="footer-links">
+<li><a href="/creative/">Index</a></li><li><a href="/creative/sectional/">Sectional</a></li><li><a href="/creative/trace/">TRACE</a></li><li><a href="/creative/streets/">Streets</a></li><li><a href="/creative/making/">Making</a></li>
+<li><a href="/creative/Zheng_Fang_Resume_Creative_Technologist.pdf">Resume</a></li>
+<li><a href="mailto:zfang081999@gmail.com">Email</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>
