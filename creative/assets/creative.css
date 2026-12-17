@@ -72,7 +72,6 @@
 .row { grid-template-columns: calc(var(--unit) * 24) minmax(0, 1fr) auto; }
 .row-thumb { width: calc(var(--unit) * 24); height: calc(var(--unit) * 15); }
 .row-thumb > img { filter: none; }
-.row-thumb.is-icon { background: var(--surface); }
 @media (max-width: 720px) {
   .row { grid-template-columns: minmax(0, 1fr) auto; }
   .row-thumb { display: block; grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 16 / 10; }
@@ -81,6 +80,57 @@
 .strands-project, .strands-hitline { cursor: pointer; }
 
 /* ---- Project pages. Figures use the main site's plate card and padding unchanged. */
+/* A project page opens with a short header (title, one line, one mono line of facts) so the lead figure is
+   in the first screen. The brief follows the lead: four labelled lines or one paragraph, then what I did,
+   with the facts table beside it. */
+.project.section { padding-top: calc(var(--unit) * 6); }
+.p-head { display: block; max-width: var(--column); }
+.p-facts { margin-top: var(--unit); }
+.p-head + .p-hero { margin-top: calc(var(--unit) * 4); }
+.p-brief { display: grid; grid-template-columns: minmax(0, 1fr) 368px; gap: calc(var(--unit) * 6); align-items: start; margin-top: calc(var(--unit) * 7); }
+.p-brief .p-why { margin-top: 0; }
+.p-four { margin: 0; border-top: var(--hairline) solid var(--line); }
+.p-four > div { display: grid; grid-template-columns: calc(var(--unit) * 20) minmax(0, 1fr); gap: calc(var(--unit) * 2); padding: calc(var(--unit) * 1.25) 0; border-bottom: var(--hairline) solid var(--line); }
+.p-four dt { padding-top: 4px; }
+.p-four dd { margin: 0; max-width: var(--measure); }
+.p-brief .p-did { margin-top: calc(var(--unit) * 4); }
+@media (max-width: 880px) { .p-brief { grid-template-columns: minmax(0, 1fr); gap: calc(var(--unit) * 4); } }
+@media (max-width: 720px) {
+  .project.section { padding-top: calc(var(--unit) * 3); }
+  .p-head + .p-hero { margin-top: calc(var(--unit) * 3); }
+  .p-brief { margin-top: calc(var(--unit) * 5); }
+  .p-four > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+/* A wide diagram with no narrow variant: on small screens it is scaled to fit, and a control switches to full size. */
+.dg-zoom { display: none; }
+@media (max-width: 720px) {
+  .dg-zoomable .dg-zoom { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: var(--unit); padding: 0 var(--unit); color: var(--fg); text-decoration: underline; text-underline-offset: .18em; }
+  .dg-zoomable:not(.is-zoomed) .dg-wide { width: 100%; }
+  .dg-zoomable:not(.is-zoomed) .dg-svg { width: 100%; height: auto; }
+}
+/* The section sequence (Sectional Sampling): one clip of three houses with a label under each and the
+   running key-section number in the figure head. Narrow screens show the first house, cropped. */
+.dg-head-aside { margin-left: auto; display: flex; align-items: baseline; gap: 1.5em; white-space: nowrap; }
+.seq-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.seq-btn { font: inherit; letter-spacing: inherit; color: var(--muted); padding-block: 12px; margin-block: -12px; min-width: 3.5em; text-align: right; transition: color var(--d-fast) var(--ease); }
+.seq-btn:hover { color: var(--fg); }
+.dg-seq .dg-plate-card { padding: calc(var(--unit) * 3) calc(var(--unit) * 3) calc(var(--unit) * 2); }
+.seq-video { display: block; width: 100%; height: auto; aspect-ratio: 2256 / 544; background: var(--surface); }
+.seq-labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.128%; margin: calc(var(--unit) * 1.5) 0 0; padding: 0; list-style: none; }
+.yt-plain { box-shadow: 0 0 0 var(--hairline) var(--glass-line); background: var(--surface); }
+.yt-plain > img { object-fit: contain; padding: 22%; }
+.p-metrics-wrap + p { margin-top: calc(var(--unit) * 3); }
+.p-sec-body > .p-findings + p, .p-sec-body > p + .p-findings { margin-top: calc(var(--unit) * 3); }
+@media (max-width: 720px) {
+  .dg-seq .dg-plate-card { padding: calc(var(--unit) * 2); }
+  .dg-seq .dg-head { flex-wrap: wrap; }
+  .seq { aspect-ratio: 720 / 544; overflow: hidden; }
+  .seq-video { height: 100%; aspect-ratio: auto; object-fit: cover; object-position: 0 50%; }
+  .seq-labels { grid-template-columns: minmax(0, 1fr); }
+  .seq-labels li + li { display: none; }
+  .seq-labels li:after { content: " · 1 of 3 houses"; }
+  .seq-btn { min-height: 44px; margin-block: -14px; }
+}
 .clip { position: relative; }
 .clip > video { width: 100%; display: block; }
 .clip .clip-toggle { left: calc(var(--unit) * 1); bottom: calc(var(--unit) * 1); }

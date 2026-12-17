@@ -118,10 +118,10 @@
   var MM_SUB = 3, MM_PITCH = 10, MM_ROOM = 96, CROSS_R = 16;
   var deck = document.querySelector(".deck");
 
-  function previews(root) {
-    /* Stage only. A row shows its project on hover or focus, in a panel that lives in viewport
+  function previews(root, rowSel, groupSel) {
+    /* Fine pointers only. A row shows its project on hover or focus, in a panel that lives in viewport
        space (outside the scaled track) and follows the pointer on the deck's springs.
-       Each project moves: a clip, flipping sections, or a slow sequence of stills. */
+       Each project moves: a clip or a slow sequence of stills. Used by the home deck and the work list. */
     var GAP = 20, EDGE = 16, HOLD = 1400, FLIP = 420;
     var peek = el("div", "peek", { "aria-hidden": "true" }, '<div class="peek-in"></div>');
     document.body.appendChild(peek);
@@ -155,8 +155,8 @@
       if (it.video) { it.video.pause(); try { it.video.currentTime = 0; } catch (x) {} }
       else { it.imgs.forEach(function (im) { im.classList.remove("is-on"); }); if (it.flip) it.flip.style.setProperty("--i", 0); }
     };
-    root.querySelectorAll(".frame-kind").forEach(function (f) {
-      var warm = function () { f.querySelectorAll(".entry[data-peek]").forEach(build); };
+    (root.matches(groupSel) ? [root] : Array.prototype.slice.call(root.querySelectorAll(groupSel))).forEach(function (f) {
+      var warm = function () { f.querySelectorAll(rowSel + "[data-peek]").forEach(build); };
       f.addEventListener("pointerenter", warm); f.addEventListener("focusin", warm);
     });
 
@@ -192,7 +192,7 @@
     });
     var mark = function (e, on) {
       e.classList.toggle("is-on", on);
-      e.closest(".index").classList.toggle("has-on", on);
+      var list = e.closest(".index"); if (list) list.classList.toggle("has-on", on);
     };
     var show = function (e, m) {
       if (row && row !== e) mark(row, false);
@@ -212,7 +212,7 @@
       mark(e, false);
       if (row === e) { row = null; sp.to(0); }
     };
-    root.querySelectorAll(".frame-kind .entry").forEach(function (e) {
+    root.querySelectorAll(rowSel).forEach(function (e) {
       e.addEventListener("pointerenter", function (ev) { if (ev.pointerType === "touch") return; mx = ev.clientX; my = ev.clientY; hasPtr = true; if (!scrolling) show(e, "pointer"); });
       e.addEventListener("pointermove", function (ev) { if (row !== e || mode !== "pointer") return; mx = ev.clientX; my = ev.clientY; place(false); });
       e.addEventListener("pointerleave", function () { hide(e); });
@@ -232,8 +232,8 @@
         scrolling = false;
         if (!hasPtr) return;
         var under = document.elementFromPoint(mx, my);
-        under = under && under.closest(".frame-kind .entry");
-        if (under) show(under, "pointer");
+        under = under && under.closest(rowSel);
+        if (under && root.contains(under)) show(under, "pointer");
       }, 140);
     }, { passive: true });
   }
@@ -519,7 +519,7 @@
 
   if (deck) {
     var coarse = window.matchMedia(COARSE);
-    if (coarse.matches) initFlow(); else { initStage(); previews(deck); }
+    if (coarse.matches) initFlow(); else { initStage(); previews(deck, ".frame-kind .entry", ".frame-kind"); }
     coarse.addEventListener("change", function () { window.location.reload(); });
   }
 
@@ -546,6 +546,7 @@
   var strands = document.querySelector(".strands svg");
   var rows = document.querySelector(".work-rows");
   if (rows) {
+    if (!window.matchMedia(COARSE).matches) previews(rows, ".row", ".work-rows");
     var items = Array.prototype.slice.call(rows.querySelectorAll(".work-item"));
     var label = document.getElementById("work-all-label");
     var clear = document.querySelector(".work-clear");
@@ -659,11 +660,30 @@
     }
   });
 
+  /* Wide diagrams without a narrow variant: fit to the column on small screens, full size on request. */
+  document.querySelectorAll(".dg-zoomable .dg-zoom").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var on = b.closest(".dg-zoomable").classList.toggle("is-zoomed");
+      b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Fit to screen" : "Zoom in";
+    });
+  });
+
   /* ------------------------------------------------------------------ clips and the demo video */
   function play(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
   document.querySelectorAll("[data-clip]").forEach(function (clip) {
     var v = clip.querySelector("video"), btn = clip.querySelector("[data-toggle]");
     var wanted = !reduce.matches, inView = false;
+    /* The section sequence holds each of the 11 key sections for a second (1 to 11, then back): show which. */
+    var num = clip.querySelector("[data-seq-n]");
+    if (num) {
+      var shown = -1;
+      var tick = function () {
+        var step = Math.floor((v.currentTime + 0.2) % 20), i = step <= 10 ? step : 20 - step;
+        if (i !== shown) { shown = i; num.textContent = String(i + 1).padStart(2, "0"); }
+      };
+      if (v.requestVideoFrameCallback) { var onFrame = function () { tick(); v.requestVideoFrameCallback(onFrame); }; v.requestVideoFrameCallback(onFrame); }
+      else v.addEventListener("timeupdate", tick);
+    }
     var sync = function () {
       if (wanted && inView) play(v); else v.pause();
       var verb = wanted ? "Pause" : "Play";
